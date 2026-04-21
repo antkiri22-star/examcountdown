@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Countdown 💗</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #ffffff;
+      margin: 0;
+      padding: 15px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff8fab;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .overall {
+      position: sticky;
+      top: 0;
+      background: white;
+      padding: 12px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+      background: #ff8fab;
+    }
+
+    .exam-container {
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .exam-card {
+      border-radius: 18px;
+      padding: 18px;
+      margin: 14px 0;
+      color: #333;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    }
+
+    .closest {
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+    }
+
+    .psychology { background: #ffd6e0; }
+    .sociology { background: #e0bbff; }
+    .politics { background: #cde7ff; }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .countdown {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .big-days {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ff8fab;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>✨ Exam Countdown ✨</h1>
+
+<div class="overall">
+  <div class="big-days" id="daysLeft">Loading...</div>
+  <div class="progress-bar">
+    <div id="overallFill" class="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="exam-container" id="examContainer"></div>
+
+<script>
+window.onload = function() {
+  const exams = [
+    { name: "Psychology Paper 1", date: "2026-05-15T09:00:00", subject: "psychology" },
+    { name: "Sociology Paper 1", date: "2026-05-18T09:00:00", subject: "sociology" },
+    { name: "Psychology Paper 2", date: "2026-05-20T09:00:00", subject: "psychology" },
+    { name: "Politics Paper 1", date: "2026-05-21T09:00:00", subject: "politics" },
+    { name: "Sociology Paper 2", date: "2026-06-03T09:00:00", subject: "sociology" },
+    { name: "Psychology Paper 3", date: "2026-06-05T09:00:00", subject: "psychology" },
+    { name: "Politics Paper 2", date: "2026-06-08T09:00:00", subject: "politics" },
+    { name: "Sociology Paper 3", date: "2026-06-12T13:00:00", subject: "sociology" },
+    { name: "Politics Paper 3", date: "2026-06-16T13:00:00", subject: "politics" }
+  ];
+
+  const startDate = new Date("2026-04-21T00:00:00");
+
+  function update() {
+    const now = new Date();
+    const container = document.getElementById("examContainer");
+    container.innerHTML = "";
+
+    exams.sort((a,b)=> new Date(a.date)-new Date(b.date));
+
+    const firstExam = new Date(exams[0].date);
+    const lastExam = new Date(exams[exams.length-1].date);
+
+    const total = lastExam - startDate;
+    const elapsed = now - startDate;
+
+    const overall = Math.min((elapsed/total)*100,100);
+    document.getElementById("overallFill").style.width = overall + "%";
+
+    const daysLeft = Math.max(Math.ceil((firstExam-now)/(1000*60*60*24)),0);
+    document.getElementById("daysLeft").innerText = daysLeft + " days until first exam";
+
+    exams.forEach((exam,i)=>{
+      const examDate = new Date(exam.date);
+      const diff = examDate - now;
+
+      const d = Math.floor(diff/(1000*60*60*24));
+      const h = Math.floor((diff/(1000*60*60))%24);
+
+      const progress = Math.min((elapsed/(examDate-startDate))*100,100);
+
+      const card = document.createElement("div");
+      card.className = "exam-card "+exam.subject + (i===0?" closest":"");
+
+      card.innerHTML = "<div class='exam-header'><div>"+
+        exam.name+"<br><small>"+examDate.toDateString()+"</small></div>"+
+        "<div class='countdown'>"+d+"d "+h+"h</div></div>"+
+        "<div class='progress-bar'><div class='progress-fill' style='width:"+progress+"%'></div></div>";
+
+      container.appendChild(card);
+    });
+  }
+
+  update();
+  setInterval(update,60000);
+}
+</script>
+
+</body>
+</html>
